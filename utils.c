@@ -35,3 +35,19 @@ void	safe_print(t_coder *me, char *state)
 	printf("%ld %d %s\n", ts, me->id, state);
 	pthread_mutex_unlock(&me->data->log_mutex);
 }
+
+void	safe_print_pair(t_coder *me)
+{
+	long	ts;
+
+	pthread_mutex_lock(&me->data->log_mutex);
+	if (!is_simulation_active(me->data))
+	{
+		pthread_mutex_unlock(&me->data->log_mutex);
+		return ;
+	}
+	ts = current_time_ms() - me->data->simulation_start_ms;
+	printf("%ld %d has taken a dongle\n", ts, me->id);
+	printf("%ld %d has taken a dongle\n", ts, me->id);
+	pthread_mutex_unlock(&me->data->log_mutex);
+}

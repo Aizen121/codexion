@@ -38,11 +38,8 @@ void	*coder_routine(void *arg)
 		&& me->compiles_done < shared->config.min_compiles)
 	{
 		take_dongles(me);
-		if (!is_simulation_active(shared))
-		{
-			release_dongles(me);
+		if (!me->granted)
 			break ;
-		}
 		do_compile(me, shared);
 		if (!is_simulation_active(shared))
 			break ;

@@ -48,12 +48,8 @@ typedef struct s_config
 
 typedef struct s_dongle
 {
-	pthread_mutex_t	mutex;
-	pthread_cond_t	cond;
-	long			last_release_ms;
-	int				in_use;
-	t_heap			*waiters;
-	int				reserved_for;
+	long	last_release_ms;
+	int		in_use;
 }	t_dongle;
 
 typedef struct s_data
@@ -64,6 +60,11 @@ typedef struct s_data
 	pthread_mutex_t	log_mutex;
 	pthread_mutex_t	monitor_mutex;
 	pthread_cond_t	monitor_cond;
+	pthread_mutex_t	event_mutex;
+	pthread_cond_t	event_cond;
+	t_heap			*waiters;
+	t_heap			*pending;
+	int				*claimed;
 	int				simulation_active;
 }	t_data;
 
@@ -78,6 +79,7 @@ typedef struct s_coder
 	t_dongle		*right_dongle;
 	pthread_mutex_t	sleep_mutex;
 	pthread_cond_t	sleep_cond;
+	int				granted;
 }	t_coder;
 
 typedef struct s_monitor
@@ -117,22 +119,28 @@ void				do_debug_refactor(t_coder *me, t_data *shared);
 */
 long				current_time_ms(void);
 void				safe_print(t_coder *me, char *state);
+void				safe_print_pair(t_coder *me);
 
 /*
 ** dongle.c
 */
 int					init_dongles(t_data *data);
 void				destroy_dongles(t_data *data);
-void				take_dongle(t_coder *me, t_dongle *dongle);
-void				release_dongle(t_dongle *dongle);
 
 /*
 ** dongle_utils.c
 */
 long				dongle_priority(t_coder *me);
-int					try_take_free(t_dongle *dongle, long cooldown);
-int					wait_cooldown(t_coder *me, t_dongle *dongle);
-int					wait_for_turn(t_coder *me, t_dongle *dongle, long priority);
+int					dongle_free(t_dongle *d, long now, long cooldown);
+int					pair_ready(t_coder *c, long now, int *claimed);
+void				grant_pair(t_coder *c);
+void				claim_unready(t_coder *c, long now, int *claimed);
+
+/*
+** dongle_scheduler.c
+*/
+void				serve_ready_waiters(t_data *shared);
+long				dongle_wait_deadline(t_data *shared);
 
 /*
 ** monitor.c

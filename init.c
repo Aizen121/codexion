@@ -31,6 +31,7 @@ static int	init_one_coder(t_coder *coder, t_data *data, int i)
 	coder->id = i + 1;
 	coder->last_compile_ms = data->simulation_start_ms;
 	coder->compiles_done = 0;
+	coder->granted = 0;
 	coder->data = data;
 	coder->left_dongle = &data->dongles[i];
 	coder->right_dongle = &data->dongles[(i + 1) % data->config.num_coders];

@@ -22,6 +22,7 @@ SRC			=	main.c \
 				coders_utils.c \
 				dongle.c \
 				dongle_utils.c \
+				dongle_scheduler.c \
 				monitor.c \
 				monitor_utils.c \
 				heap.c \

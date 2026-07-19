@@ -24,17 +24,10 @@ int	is_simulation_active(t_data *data)
 
 void	broadcast_all_dongles(t_data *data, t_coder *coders)
 {
-	int	i;
-
 	(void)coders;
-	i = 0;
-	while (i < data->config.num_coders)
-	{
-		pthread_mutex_lock(&data->dongles[i].mutex);
-		pthread_cond_broadcast(&data->dongles[i].cond);
-		pthread_mutex_unlock(&data->dongles[i].mutex);
-		i++;
-	}
+	pthread_mutex_lock(&data->event_mutex);
+	pthread_cond_broadcast(&data->event_cond);
+	pthread_mutex_unlock(&data->event_mutex);
 }
 
 static int	monitor_step(t_data *data, t_coder *coders)

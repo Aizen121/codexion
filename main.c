@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: amaazouz <amaazouz@student.42.fr>          +#+  +:+       +#+        */
+/*   By: user <user@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/13 17:29:40 by amaazouz          #+#    #+#             */
-/*   Updated: 2026/07/13 17:29:40 by amaazouz         ###   ########.fr       */
+/*   Updated: 2026/07/19 18:30:15 by user             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,17 +63,17 @@ int	main(int ac, char **av)
 	pthread_t	monitor_tid;
 
 	if (parse_args(ac, av, &config) != 0)
-		exit(1);
+		return (0);
 	if (init_data(&data, &config) != 0)
-		exit(1);
+		return (0);
 	if (init_dongles(&data) != 0)
-		exit(1);
+		return (0);
 	if (init_coder(&coders, &data) != 0)
-		exit(1);
+		return (0);
 	monitor.data = &data;
 	monitor.coders = coders;
 	if (pthread_create(&monitor_tid, NULL, monitor_routine, &monitor) != 0)
-		exit(1);
+		return (0);
 	launch_threads(coders, data.config.num_coders);
 	join_threads(coders, data.config.num_coders);
 	pthread_join(monitor_tid, NULL);
